@@ -8,7 +8,7 @@ enum class DECODE_STATUS {
 };
 
 DECODE_STATUS decode_block(
-	int n, int r,
+	unsigned n, unsigned r,
 	const std::array<char, 255>& symbol,
 	const std::array<char, 255>& eras,
 	std::array<char, 255>& out

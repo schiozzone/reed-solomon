@@ -7,8 +7,8 @@ struct Params {
 		OK = 0,
 		ERROR
 	} status = STATUS::ERROR;
-	int n;
-	int r;
+	unsigned n;
+	unsigned r;
 	std::filesystem::path symbolfile;
 	std::filesystem::path erasfile;
 	std::string errordesc;

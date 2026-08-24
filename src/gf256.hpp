@@ -14,7 +14,7 @@
 
 namespace gf256 {
 
-using elem = std::uint8_t; // The bits represent the coefficients of the "polynomials over GF(2) with a degree strictly less than 8"
+using element = std::uint8_t; // The bits represent the coefficients of the "polynomials over GF(2) with a degree strictly less than 8"
 
 inline constexpr unsigned degree = 8;
 inline constexpr unsigned field_size = 1U << degree;
@@ -24,22 +24,22 @@ inline constexpr std::uint16_t primitive_polynomial = 0x11D; // x^0 + x^2 + x^3 
 struct precomputed_tables {
     // exp : [0, 255] -> GF(256)
     // Stored twice to avoid modulo operation
-    std::array<elem, 2 * multiplicative_order> exp{};
+    std::array<element, 2 * multiplicative_order> exp{};
     // log : GF(256) \ {0} -> [0, 254]
     // log(0) |-> 255 (flag for undefined)
-    std::array<elem, field_size> log{};
-    static constexpr elem undefined_log = static_cast<elem>(multiplicative_order);
+    std::array<element, field_size> log{};
+    static constexpr element undefined_log = static_cast<element>(multiplicative_order);
 };
 
 constexpr precomputed_tables precompute_for_gf256() {
     constexpr std::size_t order = static_cast<std::size_t>(multiplicative_order);
-    static_assert(order <= static_cast<elem>(-1), "i does not fit in elem");
+    static_assert(order <= static_cast<element>(-1), "i does not fit in element");
     precomputed_tables ret{};
     ret.log[0] = precomputed_tables::undefined_log;
     unsigned x = 1;
     for (std::size_t i = 0; i < order; i++) {
-        ret.exp[i] = static_cast<elem>(x);
-        ret.log[x] = static_cast<elem>(i);
+        ret.exp[i] = static_cast<element>(x);
+        ret.log[x] = static_cast<element>(i);
         x <<= 1; // \xi^n * \xi
         if (x & field_size) {
             x ^= primitive_polynomial;
@@ -53,17 +53,17 @@ constexpr precomputed_tables precompute_for_gf256() {
 
 inline constexpr precomputed_tables field = precompute_for_gf256();
 
-constexpr elem add(elem x, elem y) { return static_cast<elem>(x ^ y); }
-constexpr elem sub(elem x, elem y) { return add(x, y); }
+constexpr element add(element x, element y) { return static_cast<element>(x ^ y); }
+constexpr element sub(element x, element y) { return add(x, y); }
 
-constexpr elem mul(elem x, elem y) {
+constexpr element mul(element x, element y) {
     if (0 == x || 0 == y) return 0;
     return field.exp[
         field.log[x] + field.log[y]
     ];
 }
 
-constexpr elem inv(elem x) {
+constexpr element inv(element x) {
     assert(x != 0 && "zero has no inverse");
     // log(x) \in [0, 254] => 255-log(x) \in [1, 255]
     return field.exp[
@@ -71,20 +71,20 @@ constexpr elem inv(elem x) {
     ];
 }
 
-constexpr elem div(elem x, elem y) { return mul(x, inv(y)); }
+constexpr element div(element x, element y) { return mul(x, inv(y)); }
 
-constexpr elem exp(int i) {
+constexpr element exp(int i) {
     constexpr int order = static_cast<int>(multiplicative_order);
     return field.exp[static_cast<std::size_t>(order + i % order)];
 }
 
-constexpr elem pow(elem x, int k) {
+constexpr element pow(element x, int k) {
     if (x == 0) return k == 0 ? 1 : 0;
     const long long e = static_cast<long long>(field.log[x]) * k;
     return exp(static_cast<int>(e % static_cast<long long>(multiplicative_order)));
 }
 
 // log(0) = undef (~ 255)
-constexpr elem log(elem x) { return field.log[x]; }
+constexpr element log(element x) { return field.log[x]; }
 
 }

@@ -42,12 +42,12 @@ int main(int argc, char** argv) {
 		int symbol_readcount = symbolfile.gcount();
 		int eras_readcount = erasfile.gcount();
 		// Condición de salida
-		if (exit =
+		exit =
 			symbol_readcount != p.n ||
 			eras_readcount != p.n ||
 			!symbolfile.good() ||
-			!erasfile.good()
-		) break; // Early break
+			!erasfile.good();
+		if (exit) break; // Early break
 		// Decodificar (de momento no hace nada)
 		DECODE_STATUS status = decode_block(p.n, p.r, symbol_block, eras_block, out_block);
 		block_noerror_count += !!(status == DECODE_STATUS::NO_ERROR);
