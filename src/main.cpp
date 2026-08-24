@@ -1,5 +1,5 @@
-﻿#include "parametros.h"
-#include "decoder.h"
+﻿#include "parametros.hpp"
+#include "decoder.hpp"
 #include <iostream>
 #include <fstream>
 #include <sstream>

@@ -1,5 +1,4 @@
-﻿#include "decoder.h"
-#include "GF256/gf256.h"
+﻿#include "decoder.hpp"
 #include <vector>
 #include <algorithm>
 #include <cstring>

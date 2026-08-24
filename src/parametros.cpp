@@ -1,4 +1,4 @@
-﻿#include "parametros.h"
+﻿#include "parametros.hpp"
 #include <sstream>
 
 Params read_params(int argc, char** argv) {
