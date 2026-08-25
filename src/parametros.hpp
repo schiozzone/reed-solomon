@@ -1,12 +1,13 @@
 ﻿#pragma once
+#include <cstdint>
 #include <string>
 #include <filesystem>
 
-struct Params {
-	enum class STATUS {
-		OK = 0,
-		ERROR
-	} status = STATUS::ERROR;
+struct params {
+	enum class status : std::uint8_t {
+		ok = 0,
+		error
+	} status = status::error;
 	unsigned n;
 	unsigned r;
 	std::filesystem::path symbolfile;
@@ -14,4 +15,4 @@ struct Params {
 	std::string errordesc;
 };
 
-Params read_params(int argc, char** argv);
+params read_params(int argc, char** argv);

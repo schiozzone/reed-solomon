@@ -19,8 +19,8 @@ public:
 
     static gfpolynomial monomial(unsigned degree);
 
-    template <class locator_fn>
-    static gfpolynomial locator(unsigned count, locator_fn function);
+    template <class LocatorFn>
+    static gfpolynomial locator(unsigned count, LocatorFn function);
 
     int degree() const { return static_cast<int>(coefficients.size()) - 1; }
     bool zero() const { return coefficients.empty(); }
@@ -43,12 +43,12 @@ private:
 
 gfpolynomial operator*(const gfpolynomial& a, const gfpolynomial& b);
 
-std::pair<gfpolynomial, gfpolynomial> divmod(gfpolynomial a, const gfpolynomial& b);
+std::pair<gfpolynomial, gfpolynomial> divmod(const gfpolynomial& a, const gfpolynomial& b);
 
 gf256::element eval(const gfpolynomial& p, gf256::element x);
 
-template <class locator_fn>
-gfpolynomial gfpolynomial::locator(unsigned count, locator_fn function){
+template <class LocatorFn>
+gfpolynomial gfpolynomial::locator(unsigned count, LocatorFn function){
     gfpolynomial ret{1};
     for (int i = 0; i < count; ++i) {
         const gf256::element loc = function(i);

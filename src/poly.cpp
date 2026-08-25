@@ -38,8 +38,11 @@ gfpolynomial& gfpolynomial::truncate(unsigned limit) {
 void gfpolynomial::trim() {
     int remove = 0;
     int i = this->degree();
-    while (i >= 0 && this->coefficients[i--] == 0) ++remove;
-    if (remove) this->coefficients.erase(
+    while (i >= 0 && this->coefficients[i] == 0) {
+		++remove;
+		--i;
+	}
+    if (remove != 0) this->coefficients.erase(
         this->coefficients.end() - remove,
         this->coefficients.end()
     );
@@ -48,9 +51,9 @@ void gfpolynomial::trim() {
 gfpolynomial operator*(const gfpolynomial& a, const gfpolynomial& b) {
 	if (a.zero() || b.zero()) return {};
     int maxdeg = a.degree() + b.degree();
-	std::vector<gf256::element> ret(maxdeg + 1, 0u);
+	std::vector<gf256::element> ret(maxdeg + 1, 0U);
 	for (int i = 0; i <= maxdeg; ++i) {
-		gf256::element qb = 0u;
+		gf256::element qb = 0U;
 		int max_j = std::min(i, a.degree());
 		int min_j = std::max(0, i - b.degree());
 		for (int j = min_j; j <= max_j; ++j) {
@@ -62,14 +65,14 @@ gfpolynomial operator*(const gfpolynomial& a, const gfpolynomial& b) {
 	return gfpolynomial(std::move(ret));
 }
 
-std::pair<gfpolynomial, gfpolynomial> divmod(gfpolynomial a, const gfpolynomial& b) {
+std::pair<gfpolynomial, gfpolynomial> divmod(const gfpolynomial& a, const gfpolynomial& b) {
 	assert(!b.zero() && "division by zero");
 	int i = a.degree() - b.degree();
 	if (i < 0) return {gfpolynomial{}, a};
 
 	std::vector<gf256::element> r;
 	for(int deg = 0; deg <= a.degree(); deg++) r.push_back(a.at(deg));
-	std::vector<gf256::element> q(i + 1, 0u);
+	std::vector<gf256::element> q(i + 1, 0U);
 	gf256::element inv_b_max = gf256::inv(b.at(b.degree()));
 
 	for (; i >= 0; --i) {

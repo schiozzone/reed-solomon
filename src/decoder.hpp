@@ -1,13 +1,13 @@
 #pragma once
 #include <array>
 
-enum class DECODE_STATUS {
-	NO_ERROR,
-	ERROR_CORRECTED,
-	DECODE_FAILED
+enum class decode_status : std::uint8_t {
+	no_error,
+	error_corrected,
+	decode_failed
 };
 
-DECODE_STATUS decode_block(
+decode_status decode_block(
 	unsigned n, unsigned r,
 	const std::array<char, 255>& symbol,
 	const std::array<char, 255>& eras,

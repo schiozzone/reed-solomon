@@ -1,0 +1,8 @@
+CompileFlags:
+  CompilationDatabase: "build"
+  Add: [
+    "/std:c++latest",
+    "--driver-mode=cl",
+    "-fms-compatibility",
+    "-fms-extensions"
+  ]

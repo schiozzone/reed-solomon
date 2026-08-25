@@ -24,7 +24,7 @@ inline constexpr std::uint16_t primitive_polynomial = 0x11D; // x^0 + x^2 + x^3 
 struct precomputed_tables {
     // exp : [0, 255] -> GF(256)
     // Stored twice to avoid modulo operation
-    std::array<element, 2 * multiplicative_order> exp{};
+    std::array<element, static_cast<size_t>(2) * multiplicative_order> exp{};
     // log : GF(256) \ {0} -> [0, 254]
     // log(0) |-> 255 (flag for undefined)
     std::array<element, field_size> log{};
@@ -32,7 +32,7 @@ struct precomputed_tables {
 };
 
 constexpr precomputed_tables precompute_for_gf256() {
-    constexpr std::size_t order = static_cast<std::size_t>(multiplicative_order);
+    constexpr auto order = static_cast<std::size_t>(multiplicative_order);
     static_assert(order <= static_cast<element>(-1), "i does not fit in element");
     precomputed_tables ret{};
     ret.log[0] = precomputed_tables::undefined_log;
@@ -41,7 +41,7 @@ constexpr precomputed_tables precompute_for_gf256() {
         ret.exp[i] = static_cast<element>(x);
         ret.log[x] = static_cast<element>(i);
         x <<= 1; // \xi^n * \xi
-        if (x & field_size) {
+        if (static_cast<bool>(x & field_size)) {
             x ^= primitive_polynomial;
         }
     }
@@ -75,7 +75,7 @@ constexpr element div(element x, element y) { return mul(x, inv(y)); }
 
 constexpr element exp(int i) {
     constexpr int order = static_cast<int>(multiplicative_order);
-    return field.exp[static_cast<std::size_t>(order + i % order)];
+    return field.exp[order + i % order];
 }
 
 constexpr element pow(element x, int k) {

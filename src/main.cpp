@@ -6,8 +6,8 @@
 #include <array>
 
 int main(int argc, char** argv) {
-	Params p = read_params(argc, argv);
-	if (p.status == Params::STATUS::ERROR) {
+	params p = read_params(argc, argv);
+	if (p.status == params::status::error) {
 		std::stringstream ss;
 		ss << "Error:\n" << p.errordesc;
 		ss << "Uso correcto:\trsdecode n r symbolfile erasfile\n";
@@ -26,9 +26,9 @@ int main(int argc, char** argv) {
 	std::fstream erasfile(p.erasfile, std::ios::in | std::ios::binary);
 	std::fstream outfile(outpath, std::ios::out | std::ios::binary | std::ios::trunc);
 
-	std::array<char, 255> symbol_block;
-	std::array<char, 255> eras_block;
-	std::array<char, 255> out_block;
+	std::array<char, 255> symbol_block{};
+	std::array<char, 255> eras_block{};
+	std::array<char, 255> out_block{};
 
 	long long block_noerror_count = 0;
 	long long block_corrected_count = 0;
@@ -39,8 +39,8 @@ int main(int argc, char** argv) {
 		// Leo un bloque
 		symbolfile.read(symbol_block.data(), p.n);
 		erasfile.read(eras_block.data(), p.n);
-		int symbol_readcount = symbolfile.gcount();
-		int eras_readcount = erasfile.gcount();
+		long long symbol_readcount = symbolfile.gcount();
+		long long eras_readcount = erasfile.gcount();
 		// Condición de salida
 		exit =
 			symbol_readcount != p.n ||
@@ -49,10 +49,10 @@ int main(int argc, char** argv) {
 			!erasfile.good();
 		if (exit) break; // Early break
 		// Decodificar (de momento no hace nada)
-		DECODE_STATUS status = decode_block(p.n, p.r, symbol_block, eras_block, out_block);
-		block_noerror_count += !!(status == DECODE_STATUS::NO_ERROR);
-		block_corrected_count += !!(status == DECODE_STATUS::ERROR_CORRECTED);
-		block_failed_count += !!(status == DECODE_STATUS::DECODE_FAILED);
+		decode_status status = decode_block(p.n, p.r, symbol_block, eras_block, out_block);
+		block_noerror_count += (status == decode_status::no_error ? 1 : 0);
+		block_corrected_count += (status == decode_status::error_corrected ? 1 : 0);
+		block_failed_count += (status == decode_status::decode_failed ? 1 : 0);
 		// Escribo el bloque
 		outfile.write(out_block.data(), p.n - p.r);
 	}

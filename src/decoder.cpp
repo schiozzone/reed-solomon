@@ -2,7 +2,6 @@
 #include <vector>
 #include <algorithm>
 #include <cstring>
-#include <stdexcept>
 
 #include "poly.hpp"
 
@@ -55,8 +54,8 @@ std::pair <
 	return std::make_pair(t_now, r_now);
 }
 
-std::vector<unsigned> chien(int n, gfpolynomial lambda) {
-	std::vector<unsigned> errors(n, 0u);
+std::vector<unsigned> chien(int n, const gfpolynomial& lambda) {
+	std::vector<unsigned> errors(n, 0U);
 	for (int k = 1; k <= n; ++k) {
 		unsigned inv_a_k = gf256::inv(gf256::exp(k - 1));
 		unsigned val = eval(lambda, inv_a_k);
@@ -66,7 +65,7 @@ std::vector<unsigned> chien(int n, gfpolynomial lambda) {
 	return errors;
 }
 
-std::vector<unsigned> forney(const std::vector<unsigned>& positions, gfpolynomial gamma) {
+std::vector<unsigned> forney(const std::vector<unsigned>& positions, const gfpolynomial& gamma) {
 	std::vector<unsigned> errors(positions);
 	for (int k = 0; k < positions.size(); ++k) {
 		if (positions[k] == 0) continue;
@@ -75,7 +74,7 @@ std::vector<unsigned> forney(const std::vector<unsigned>& positions, gfpolynomia
 		unsigned inv_a_k = gf256::inv(gf256::exp(k));
 		for (int m = 0; m < positions.size(); ++m) {
 			if (k == m || positions[m] == 0) continue;
-			inv_lambda_prima = gf256::mul(inv_lambda_prima, gf256::add(1u, gf256::mul(gf256::exp(m), inv_a_k)));
+			inv_lambda_prima = gf256::mul(inv_lambda_prima, gf256::add(1U, gf256::mul(gf256::exp(m), inv_a_k)));
 			//inv_lambda_prima += gf256::log(1u ^ gf256::mul(gf256::exp(m), inv_a_k));
 		}
 		inv_lambda_prima = gf256::inv(inv_lambda_prima);
@@ -87,7 +86,7 @@ std::vector<unsigned> forney(const std::vector<unsigned>& positions, gfpolynomia
 }
 
 
-DECODE_STATUS decode_block(
+decode_status decode_block(
 	unsigned n, unsigned r,
 	const std::array<char, 255>& symbol,
 	const std::array<char, 255>& eras,
@@ -104,40 +103,40 @@ DECODE_STATUS decode_block(
 		if (eras[i]) ++rho;
 	// Modificar síndrome en caso de borraduras
 	if (rho > r)
-		return DECODE_STATUS::DECODE_FAILED;
+		return decode_status::decode_failed;
 	if (rho) add_erasures_to_syndrome(syndrome, eras, n, r);
 	// Si S(x) = 0 entonces no hay errores
-	if (syndrome.zero()) return DECODE_STATUS::NO_ERROR;
+	if (syndrome.zero()) return decode_status::no_error;
 
 	// Uso algoritmo de Euclides
 	auto [lambda, gamma] = euclid(r, syndrome, rho);
 	assert(!lambda.zero() && "euclid() is broken!");
 	if (gamma.degree() >= rho + lambda.degree()
 		|| 2 * lambda.degree() > r - rho)
-		return DECODE_STATUS::DECODE_FAILED;
+		return decode_status::decode_failed;
 
 	// Encuentro y calculo los errores usando busqueda de Chien y el alrgoritmo de Forney
 	std::vector<unsigned> error_positions = chien(n, lambda);
 	int count_roots = lambda.degree();
 	for (unsigned e : error_positions) count_roots -= e;
-	if (count_roots)
-		return DECODE_STATUS::DECODE_FAILED; // Número de raices distinto al grado de lambda
+	if (count_roots != 0)
+		return decode_status::decode_failed; // Número de raices distinto al grado de lambda
 
-	if (rho) // Agrego borraduras si las hay
-		for (int i = 1; i <= n; ++i) { if (eras[n - i]) error_positions[i - 1] = 1u; }
+	if (rho != 0U) // Agrego borraduras si las hay
+		for (int i = 1; i <= n; ++i) { if (eras[n - i]) error_positions[i - 1] = 1U; }
 	std::vector<unsigned> errors = forney(error_positions, gamma);
 	int wt = 0;
 	for (int i = 0; i < n; ++i)
 		if (error_positions[i] && !eras[n - i - 1]) {
 			if (!errors[i])
-				return DECODE_STATUS::DECODE_FAILED;
-			else ++wt;
+				return decode_status::decode_failed;
+			++wt;
 		}
 	if (2 * wt > r - rho)
-		return DECODE_STATUS::DECODE_FAILED;
+		return decode_status::decode_failed;
 
 	// Aplico errores
 	for (int j = 1; j <= n; ++j)
 		out[n - j] = gf256::add((unsigned char)out[n - j], errors[j - 1]);
-	return DECODE_STATUS::ERROR_CORRECTED;
+	return decode_status::error_corrected;
 }
