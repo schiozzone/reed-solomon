@@ -39,7 +39,7 @@ void add_erasures_to_syndrome(gfpolynomial& syndrome, const std::array<char, 255
 	Every step keeps t_i ~S == r_i (mod x^r). At the first h with deg r_h < (r + rho)/2 <= deg r_{h-1}, \Lambda = c t_h and \Gamma = c r_h, and \Lambda(0) = 1 fixes c.
 */
 std::pair <
-	gfpolynomial, // Lamda
+	gfpolynomial, // Lambda
 	gfpolynomial  // Gamma
 > euclid(int r, const gfpolynomial& syndrome, int rho) {
 	gfpolynomial r_prev = gfpolynomial::monomial(r);

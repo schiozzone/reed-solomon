@@ -8,4 +8,4 @@ CLI decoder for shortened Reed-Solomon codes over GF(256) written in C++23 with 
 
 ## Docs
 
-My original Spanish notes were OCR'd and can be read in [docs/theory.md]. Translated snippets of that text have been added to the code where relevant.
+My original Spanish notes were OCR'd and can be read in [docs/theory.md](docs/theory.md). Translated snippets of that text have been added to the code where relevant.

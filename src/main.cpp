@@ -10,11 +10,11 @@ int main(int argc, char** argv) {
 	if (p.status == params::status::error) {
 		std::stringstream ss;
 		ss << "Error:\n" << p.errordesc;
-		ss << "Usage:\trsdecode n r symbolfile erasfile\n";
+		ss << "Usage:\treed-solomon n r symbolfile erasfile\n";
 		ss << "n          is the code length\n";
 		ss << "r          is the redundancy\n";
 		ss << "symbolfile is a file with possibly corrupted symbols\n";
-		ss << "erasfile   is a file that contains the positions of the erasured symbols\n";
+		ss << "erasfile   is a file that contains the positions of the erasures\n";
 		ss << "(0 < r < n < 256)\n";
 		std::cerr << ss.str();
 		return 1;
@@ -61,7 +61,7 @@ int main(int argc, char** argv) {
 	std::cout << "Decoding finished"
 		<< "\nBlocks with no errors : " << block_noerror_count
 		<< "\nBlocks with corrections : " << block_corrected_count
-		<< "\nDecoding failues : " << block_failed_count
+		<< "\nDecoding failures : " << block_failed_count
 		<< std::endl;
 	return 0;
 }
