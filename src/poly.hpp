@@ -22,10 +22,10 @@ public:
     template <class LocatorFn>
     static gfpolynomial locator(unsigned count, LocatorFn function);
 
-    int degree() const { return static_cast<int>(coefficients.size()) - 1; }
-    bool zero() const { return coefficients.empty(); }
+    [[nodiscard]] int degree() const { return static_cast<int>(coefficients.size()) - 1; }
+    [[nodiscard]] bool zero() const { return coefficients.empty(); }
 
-    gf256::element at(int i) const {
+    [[nodiscard]] gf256::element at(int i) const {
         if (i < 0 || i > degree()) return 0;
         return coefficients[static_cast<std::size_t>(i)];
     }
@@ -54,7 +54,7 @@ gfpolynomial gfpolynomial::locator(unsigned count, LocatorFn function){
         const gf256::element loc = function(i);
         if (loc == 0) continue;
         ret.coefficients.push_back(0);
-        // ret *= (1 - loc*x), o sea,
+        // ret *= (1 - loc*x), that is,
 		// ret -= loc*x*ret
         for (std::size_t d = ret.coefficients.size() - 1; d > 0; --d)
             ret.coefficients[d] = gf256::add(ret.coefficients[d], gf256::mul(ret.coefficients[d - 1], loc));

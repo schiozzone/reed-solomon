@@ -1,5 +1,11 @@
-# rsdecode
+# reed-solomon
 
-El proyecto consiste en un programa en C++ que implementa un decodificador de códigos Reed-Solomon. El programa se ejecuta desde la línea de comandos con los siguientes parámetros:
-`rsdecode n r symbolfile erasfile`
-donde `n` es el largo del código, `r` es la redundancia, y `symbolfile` y `erasfile` son los archivos de entrada.
+CLI decoder for shortened Reed-Solomon codes over GF(256) written in C++23 with a focus on correctness.
+
+## Usage
+
+`reed-solomon n r symbolfile erasfile` where `n` is the code's length, `r` is the redundancy, and `symbolfile`/`erasfile` are the input files.
+
+## Docs
+
+My original Spanish notes were OCR'd and can be read in [docs/theory.md]. Translated snippets of that text have been added to the code where relevant.

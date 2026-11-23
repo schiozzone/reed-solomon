@@ -4,7 +4,7 @@
 params read_params(int argc, char** argv) {
 	params ret;
 	if (argc < 5) {
-		ret.errordesc = "Número incorrecto de argumentos\n";
+		ret.errordesc = "Incorrect number of arguments\n";
 		return ret;
 	}
 	try {
@@ -12,11 +12,11 @@ params read_params(int argc, char** argv) {
 		ret.r = std::stoi(argv[2]);
 	}
 	catch (const std::exception& e) {
-		ret.errordesc = "Error al convertir 'n' y 'r' a enteros\n";
+		ret.errordesc = "Error converting 'n' and 'r' to integers\n";
 		return ret;
 	}
 	if (ret.r >= ret.n || ret.n >= 256 || ret.r <= 0) {
-		ret.errordesc = "'n' y 'r' no son valores válidos\n";
+		ret.errordesc = "'n' and 'r' are not valid\n";
 		return ret;
 	}
 	try {
@@ -24,7 +24,7 @@ params read_params(int argc, char** argv) {
 		ret.erasfile = std::filesystem::path(argv[4]);
 	}
 	catch (const std::exception& e) {
-		ret.errordesc = "No se pudo leer el nombre de los archivos de entrada\n";
+		ret.errordesc = "Input files' names could not be read\n";
 		return ret;
 	}
 	std::error_code exists_error;
@@ -38,7 +38,7 @@ params read_params(int argc, char** argv) {
 	symbol_size = std::filesystem::file_size(ret.symbolfile, size_error);
 	if (error || exists_error || isfile_error || size_error) {
 		std::stringstream ss;
-		ss << "El archivo de símbolos " << ret.symbolfile << " no existe o no es un archivo\n";
+		ss << "The symbol file " << ret.symbolfile << " does not exist or is not a file\n";
 		ret.errordesc = ss.str();
 		return ret;
 	}
@@ -47,13 +47,13 @@ params read_params(int argc, char** argv) {
 	eras_size = std::filesystem::file_size(ret.erasfile, size_error);
 	if (error || exists_error || isfile_error || size_error) {
 		std::stringstream ss;
-		ss << "El archivo de borraduras " << ret.erasfile << " no existe o no es un archivo\n";
+		ss << "The erasures file " << ret.erasfile << " does not exist or is not a file\n";
 		ret.errordesc = ss.str();
 		return ret;
 	}
 	if (symbol_size != eras_size) {
 		std::stringstream ss;
-		ss << "Los archivos no tienen el mismo tamaño (" << symbol_size << " vs " << eras_size << ")\n";
+		ss << "The files don't have the same size (" << symbol_size << " vs " << eras_size << ")\n";
 		ret.errordesc = ss.str();
 		return ret;
 	}

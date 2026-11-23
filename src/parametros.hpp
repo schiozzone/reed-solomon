@@ -6,7 +6,7 @@
 struct params {
 	enum class status : std::uint8_t {
 		ok = 0,
-		error
+		error,
 	} status = status::error;
 	unsigned n;
 	unsigned r;

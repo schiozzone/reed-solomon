@@ -10,11 +10,11 @@ int main(int argc, char** argv) {
 	if (p.status == params::status::error) {
 		std::stringstream ss;
 		ss << "Error:\n" << p.errordesc;
-		ss << "Uso correcto:\trsdecode n r symbolfile erasfile\n";
-		ss << "n          es el largo de código\n";
-		ss << "r          es la redundancia\n";
-		ss << "symbolfile es un archivo de símbolos posiblemente corruptos\n";
-		ss << "erasfile   es un archivo de bytes que caracteriza los lugares de símbolos borrados\n";
+		ss << "Usage:\trsdecode n r symbolfile erasfile\n";
+		ss << "n          is the code length\n";
+		ss << "r          is the redundancy\n";
+		ss << "symbolfile is a file with possibly corrupted symbols\n";
+		ss << "erasfile   is a file that contains the positions of the erasured symbols\n";
 		ss << "(0 < r < n < 256)\n";
 		std::cerr << ss.str();
 		return 1;
@@ -36,32 +36,32 @@ int main(int argc, char** argv) {
 	
 	bool exit = false;
 	while (!exit) {
-		// Leo un bloque
+		// Read block
 		symbolfile.read(symbol_block.data(), p.n);
 		erasfile.read(eras_block.data(), p.n);
 		long long symbol_readcount = symbolfile.gcount();
 		long long eras_readcount = erasfile.gcount();
-		// Condición de salida
+		// Exit condition
 		exit =
 			symbol_readcount != p.n ||
 			eras_readcount != p.n ||
 			!symbolfile.good() ||
 			!erasfile.good();
 		if (exit) break; // Early break
-		// Decodificar (de momento no hace nada)
+		// Decode
 		decode_status status = decode_block(p.n, p.r, symbol_block, eras_block, out_block);
 		block_noerror_count += (status == decode_status::no_error ? 1 : 0);
 		block_corrected_count += (status == decode_status::error_corrected ? 1 : 0);
 		block_failed_count += (status == decode_status::decode_failed ? 1 : 0);
-		// Escribo el bloque
+		// Write block
 		outfile.write(out_block.data(), p.n - p.r);
 	}
 
-	// Imprimir estadísticas
-	std::cout << "Decodificación finalizada"
-		<< "\nBloques sin errores : " << block_noerror_count
-		<< "\nBloques corregidos : " << block_corrected_count
-		<< "\nFallas de decodificación : " << block_failed_count
+	// Print statistics
+	std::cout << "Decoding finished"
+		<< "\nBlocks with no errors : " << block_noerror_count
+		<< "\nBlocks with corrections : " << block_corrected_count
+		<< "\nDecoding failues : " << block_failed_count
 		<< std::endl;
 	return 0;
 }
