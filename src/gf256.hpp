@@ -6,9 +6,9 @@
 #include <cstdint>
 
 /*
-    The Galois field of order 256 (q=2^8), hereby denoted GF(256), is constructed as a ring of residues of the polynomials over GF(2) modulo P(x), an irreductible polynomial of degree 8. The resulting field is isomorphic over the choice of P, so long it is irreductible.
-    The elements of the field will be the polynomials over GF(2) with a degree strictly less than 8, and the operations are the usual: Addition is performed coeficient-wise in GF(2) and multiplication (and division) are performed modulo P.
-    The primitive polynomial used, P(x) = x^0 + x^2 + x^3 + x^4 + x^8, generates GF(256) and thus every element can be expressed as a polynomial over \xi modulo P(\xi). For example, \xi^100 (mod P(\xi)) = \xi^4 + \xi^0. The product of powers of \xi can be computing by adding the exponents modulo the multiplicative order of P, which is q-1.
+    The Galois field of order 256 (q=2^8), hereby denoted GF(256), is constructed as a ring of residues of the polynomials over GF(2) modulo P(x), an irreducible polynomial of degree 8. The resulting field is isomorphic over the choice of P, so long as it is irreducible.
+    The elements of the field will be the polynomials over GF(2) with a degree strictly less than 8, and the operations are the usual: Addition is performed coefficient-wise in GF(2) and multiplication (and division) are performed modulo P.
+    The primitive polynomial used, P(x) = x^0 + x^2 + x^3 + x^4 + x^8, generates GF(256) and thus every element can be expressed as a polynomial over \xi modulo P(\xi). For example, \xi^100 (mod P(\xi)) = \xi^4 + \xi^0. The product of powers of \xi can be computed by adding the exponents modulo the multiplicative order of P, which is q-1.
     Then we can use exponents and logarithms to perform the multiplications. For example, (\xi^6 + \xi^5 + \xi^3 + \xi^1) (\xi^7 + \xi^5 + \xi^4 + \xi^3 + \xi^0) is \xi^40 * \xi^60 = exp(log(\xi^40)+log(\xi^60)) = \xi^100 (mod 255) = \xi^4 + \xi^0.
 */
 
