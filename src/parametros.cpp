@@ -11,7 +11,7 @@ params read_params(int argc, char** argv) {
 		ret.n = std::stoi(argv[1]);
 		ret.r = std::stoi(argv[2]);
 	}
-	catch (const std::exception& e) {
+	catch (const std::exception&) {
 		ret.errordesc = "Error converting 'n' and 'r' to integers\n";
 		return ret;
 	}
@@ -23,7 +23,7 @@ params read_params(int argc, char** argv) {
 		ret.symbolfile = std::filesystem::path(argv[3]);
 		ret.erasfile = std::filesystem::path(argv[4]);
 	}
-	catch (const std::exception& e) {
+	catch (const std::exception&) {
 		ret.errordesc = "Input files' names could not be read\n";
 		return ret;
 	}

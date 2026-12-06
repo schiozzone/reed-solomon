@@ -50,7 +50,7 @@ gf256::element eval(const gfpolynomial& p, gf256::element x);
 template <class LocatorFn>
 gfpolynomial gfpolynomial::locator(unsigned count, LocatorFn function){
     gfpolynomial ret{1};
-    for (int i = 0; i < count; ++i) {
+    for (unsigned i = 0; i < count; ++i) {
         const gf256::element loc = function(i);
         if (loc == 0) continue;
         ret.coefficients.push_back(0);

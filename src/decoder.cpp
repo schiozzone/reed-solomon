@@ -10,11 +10,11 @@
 */
 gfpolynomial compute_syndrome(const std::array<char, 255>& symbol, unsigned n, unsigned r) {
 	std::vector<gf256::element> ret;
-	for (int l = 0; l < r; ++l) {
-		unsigned s_l = 0;
-		for (int j = 1; j <= n; ++j) {
-			unsigned y_j = static_cast<unsigned char>(symbol[n - j]);
-			unsigned a = gf256::exp((j - 1) * (1 + l));
+	for (unsigned l = 0; l < r; ++l) {
+		gf256::element s_l = 0;
+		for (unsigned j = 1; j <= n; ++j) {
+			auto y_j = static_cast<gf256::element>(symbol[n - j]);
+			auto a = gf256::exp(static_cast<int>((j - 1) * (1 + l)));
 			s_l = gf256::add(s_l, gf256::mul(y_j, a));
 		}
 		ret.push_back(s_l);
@@ -25,8 +25,8 @@ gfpolynomial compute_syndrome(const std::array<char, 255>& symbol, unsigned n, u
 	M(x) = prod_{j in K} (1 - \alpha_j x) locates the known erasures K. Folding it into the syndrome keeps the key equation in the same shape, and \Lambda is left to locate only the unknown errors J.
 */
 void add_erasures_to_syndrome(gfpolynomial& syndrome, const std::array<char, 255>& eras, unsigned n, unsigned r) {
-	gfpolynomial m = gfpolynomial::locator(n, [&](int i) -> gf256::element {
-		return eras[n - i - 1] ? gf256::exp(i) : 0;
+	gfpolynomial m = gfpolynomial::locator(n, [&](unsigned i) -> gf256::element {
+		return eras[n - i - 1] ? gf256::exp(static_cast<int>(i)) : 0;
 	});
 	// ~S(x) = S(x)M(x) (mod x^r)
 	syndrome = (syndrome * m).truncate(r);
@@ -57,7 +57,7 @@ std::pair <
 		std::swap(t_prev, t_now);
 	}
 	// c = t_h(0)^-1
-	unsigned c = gf256::inv(t_now.at(0));
+	auto c = gf256::inv(t_now.at(0));
 	// lambda = c * t_h
 	t_now *= c;
 	// gamma = c * r_h
@@ -65,13 +65,13 @@ std::pair <
 	return std::make_pair(t_now, r_now);
 }
 
-std::vector<unsigned> chien(int n, const gfpolynomial& lambda) {
-	std::vector<unsigned> errors(n, 0U);
+std::vector<bool> chien(int n, const gfpolynomial& lambda) {
+	std::vector<bool> errors(n, false);
 	for (int k = 1; k <= n; ++k) {
-		unsigned inv_a_k = gf256::inv(gf256::exp(k - 1));
-		unsigned val = eval(lambda, inv_a_k);
+		auto inv_a_k = gf256::inv(gf256::exp(k - 1));
+		auto val = eval(lambda, inv_a_k);
 		// \Lambda(\alpha_k^-1) = 0 <=> k in J
-		if (val == 0) errors[k - 1] = 1;
+		if (val == 0) errors[k - 1] = true;
 	}
 	return errors;
 }
@@ -81,21 +81,21 @@ std::vector<unsigned> chien(int n, const gfpolynomial& lambda) {
 		e_k = \Gamma(\alpha_k^-1) / (\alpha_k prod_{m != k} (1 - \alpha_m \alpha_k^-1))
 	In \Gamma(\alpha_k^-1) only the j = k term survives. The denominator is (\Lambda M)'(\alpha_k^-1) up to sign, computed without building \Lambda M.
 */
-std::vector<unsigned> forney(const std::vector<unsigned>& positions, const gfpolynomial& gamma) {
-	std::vector<unsigned> errors(positions);
-	for (int k = 0; k < positions.size(); ++k) {
-		if (positions[k] == 0) continue;
-		unsigned inv_lambda_prima = gf256::exp(k);
+std::vector<gf256::element> forney(const std::vector<bool>& positions, const gfpolynomial& gamma) {
+	std::vector<gf256::element> errors(positions.size(), 0U);
+	for (std::size_t k = 0; k < positions.size(); ++k) {
+		if (!positions[k]) continue;
+		auto inv_lambda_prima = gf256::exp(static_cast<int>(k));
 		//unsigned inv_lambda_prima = k;
-		unsigned inv_a_k = gf256::inv(gf256::exp(k));
-		for (int m = 0; m < positions.size(); ++m) {
-			if (k == m || positions[m] == 0) continue;
-			inv_lambda_prima = gf256::mul(inv_lambda_prima, gf256::add(1U, gf256::mul(gf256::exp(m), inv_a_k)));
+		auto inv_a_k = gf256::inv(gf256::exp(static_cast<int>(k)));
+		for (std::size_t m = 0; m < positions.size(); ++m) {
+			if (k == m || !positions[m]) continue;
+			inv_lambda_prima = gf256::mul(inv_lambda_prima, gf256::add(1U, gf256::mul(gf256::exp(static_cast<int>(m)), inv_a_k)));
 			//inv_lambda_prima += gf256::log(1u ^ gf256::mul(gf256::exp(m), inv_a_k));
 		}
 		inv_lambda_prima = gf256::inv(inv_lambda_prima);
 		//inv_lambda_prima = _gfalog[_GLOB_QM1 - (inv_lambda_prima % _GLOB_QM1)];
-		unsigned val = eval(gamma, inv_a_k);
+		auto val = eval(gamma, inv_a_k);
 		errors[k] = gf256::mul(val, inv_lambda_prima);
 	}
 	return errors;
@@ -115,7 +115,7 @@ decode_status decode_block(
 
 	// Count erasures
 	unsigned rho = 0;
-	for (int i = 0; i < n; ++i)
+	for (unsigned i = 0; i < n; ++i)
 		if (eras[i]) ++rho;
 
 	// S(x) -> ~S(x)
@@ -135,17 +135,15 @@ decode_status decode_block(
 		return decode_status::decode_failed;
 
 	// Find error and correct using Chien's search then Forney's algorithm
-	std::vector<unsigned> error_positions = chien(n, lambda);
-	int count_roots = lambda.degree();
-	for (unsigned e : error_positions) count_roots -= e;
-	if (count_roots != 0)
+	auto error_positions = chien(n, lambda);
+	if (std::ranges::count(error_positions, true) != lambda.degree())
 		return decode_status::decode_failed; // Number of roots != degree of Lambda
 
 	if (rho != 0U) // Add erasures, if any
-		for (int i = 1; i <= n; ++i) { if (eras[n - i]) error_positions[i - 1] = 1U; }
-	std::vector<unsigned> errors = forney(error_positions, gamma);
-	int wt = 0;
-	for (int i = 0; i < n; ++i)
+		for (unsigned i = 1; i <= n; ++i) { if (eras[n - i]) error_positions[i - 1] = true; }
+	auto errors = forney(error_positions, gamma);
+	unsigned wt = 0;
+	for (unsigned i = 0; i < n; ++i)
 		if (error_positions[i] && !eras[n - i - 1]) {
 			if (!errors[i])
 				return decode_status::decode_failed;
@@ -155,7 +153,7 @@ decode_status decode_block(
 		return decode_status::decode_failed;
 
 	// Apply errors
-	for (int j = 1; j <= n; ++j)
-		out[n - j] = gf256::add((unsigned char)out[n - j], errors[j - 1]);
+	for (unsigned j = 1; j <= n; ++j)
+		out[n - j] = static_cast<char>(gf256::add(static_cast<gf256::element>(out[n - j]), errors[j - 1]));
 	return decode_status::error_corrected;
 }
