@@ -51,5 +51,6 @@ if has_config("tests") then
 		add_includedirs("src")
 		add_deps("reed-solomon")
 		add_packages("catch2")
+		set_rundir("$(projectdir)") -- tests open tests/data
 		add_tests("default")
 end
