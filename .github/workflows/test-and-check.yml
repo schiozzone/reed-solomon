@@ -1,0 +1,26 @@
+name: test-and-check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  gates:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        include:
+          - { name: tests,    config: "-m release",                             run: test }
+          - { name: asan,     config: "-m debug --sanitizer=address,undefined", run: test }
+          # - { name: tsan,     config: "-m debug --sanitizer=thread",            run: test }
+          - { name: valgrind, config: "-m debug",                               run: memcheck }
+    name: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: cachix/install-nix-action@v32
+      - run: nix develop -c xmake f ${{ matrix.config }} --tests=y --entry=y --werror=y -y
+      - run: nix develop -c xmake -a
+      - run: nix develop -c xmake ${{ matrix.run }}

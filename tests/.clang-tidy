@@ -1,0 +1,4 @@
+InheritParentConfig: true
+
+# Exceptions for catch2 macros
+Checks: '-cppcoreguidelines-avoid-do-while'

@@ -1,5 +1,5 @@
 ﻿#include "parametros.hpp"
-#include "decoder.hpp"
+#include <reed-solomon/decoder.hpp>
 #include <iostream>
 #include <fstream>
 #include <sstream>

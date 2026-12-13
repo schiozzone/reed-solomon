@@ -73,7 +73,7 @@ IndentPPDirectives: BeforeHash
 KeepEmptyLinesAtTheStartOfBlocks: false
 LambdaBodyIndentation: Signature
 MaxEmptyLinesToKeep: 1
-SkipMacroDefinitionBody: true
+SkipMacroDefinitionBody: false
 
 ReflowComments: true
 SortUsingDeclarations: true

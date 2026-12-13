@@ -1,0 +1,13 @@
+name: format-and-lint
+
+on: push
+
+jobs:
+  format-and-lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: cachix/install-nix-action@v32
+      - run: nix develop -c xmake fmt --check
+      - run: nix develop -c xmake f -m debug --tests=y --entry=y -y
+      - run: nix develop -c xmake lint

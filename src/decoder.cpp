@@ -1,4 +1,4 @@
-﻿#include "decoder.hpp"
+﻿#include <reed-solomon/decoder.hpp>
 #include <vector>
 #include <algorithm>
 #include <cstring>

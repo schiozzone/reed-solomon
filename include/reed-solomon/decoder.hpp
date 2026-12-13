@@ -1,5 +1,6 @@
 #pragma once
 #include <array>
+#include <cstdint>
 
 /*
 	Shortened Reed-Solomon code over GF(256) with length n <= 255, redundancy r and dimension k = n - r. Its minimum distance is d = r + 1, which meets the Singleton bound, so the code is MDS (Maximum Distance Separable).
