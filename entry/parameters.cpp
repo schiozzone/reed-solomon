@@ -1,15 +1,15 @@
 ﻿#include "parameters.hpp"
 #include <sstream>
 
-Params readParams(int argc, char* const* argv) {
+Params readParams(std::span<char* const> args) {
 	Params ret;
-	if (argc < 5) {
+	if (args.size() < 5) {
 		ret.errordesc = "Incorrect number of arguments\n";
 		return ret;
 	}
 	try {
-		ret.n = static_cast<unsigned>(std::stoi(argv[1]));
-		ret.r = static_cast<unsigned>(std::stoi(argv[2]));
+		ret.n = static_cast<unsigned>(std::stoi(args[1]));
+		ret.r = static_cast<unsigned>(std::stoi(args[2]));
 	}
 	catch (const std::exception&) {
 		ret.errordesc = "Error converting 'n' and 'r' to integers\n";
@@ -20,8 +20,8 @@ Params readParams(int argc, char* const* argv) {
 		return ret;
 	}
 	try {
-		ret.symbolfile = std::filesystem::path(argv[3]);
-		ret.erasfile = std::filesystem::path(argv[4]);
+		ret.symbolfile = std::filesystem::path(args[3]);
+		ret.erasfile = std::filesystem::path(args[4]);
 	}
 	catch (const std::exception&) {
 		ret.errordesc = "Input files' names could not be read\n";

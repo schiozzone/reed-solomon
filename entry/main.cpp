@@ -4,10 +4,11 @@
 #include <fstream>
 #include <sstream>
 #include <array>
+#include <span>
 #include <utility>
 
 int main(int argc, char** argv) {
-	const Params p = readParams(argc, argv);
+	const Params p = readParams(std::span(argv, static_cast<std::size_t>(argc)));
 	if (p.status == Params::Status::error) {
 		std::stringstream ss;
 		ss << "Error:\n"

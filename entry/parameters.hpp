@@ -1,5 +1,6 @@
 ﻿#pragma once
 #include <cstdint>
+#include <span>
 #include <string>
 #include <filesystem>
 
@@ -15,4 +16,4 @@ struct Params {
 	std::string errordesc;
 };
 
-Params readParams(int argc, char* const* argv);
+Params readParams(std::span<char* const> args);
