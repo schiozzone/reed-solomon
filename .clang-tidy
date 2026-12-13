@@ -36,7 +36,10 @@ Checks: >
 
 # WarningsAsErrors: '*'
 FormatStyle: file
-ExtraArgs: ['-Wno-unused-command-line-argument'] # MSVC adds /c
+
+# -Wno-unused-command-line-argument - MSVC adds /c 
+# -Wno-unknown-warning-option       - GCC adds flags clang lacks
+ExtraArgs: ['-Wno-unused-command-line-argument', '-Wno-unknown-warning-option']
 
 CheckOptions:
   - { key: bugprone-exception-escape.CheckMain,                             value: false }

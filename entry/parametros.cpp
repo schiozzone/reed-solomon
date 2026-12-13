@@ -8,8 +8,8 @@ params read_params(int argc, char** argv) {
 		return ret;
 	}
 	try {
-		ret.n = std::stoi(argv[1]);
-		ret.r = std::stoi(argv[2]);
+		ret.n = static_cast<unsigned>(std::stoi(argv[1]));
+		ret.r = static_cast<unsigned>(std::stoi(argv[2]));
 	}
 	catch (const std::exception&) {
 		ret.errordesc = "Error converting 'n' and 'r' to integers\n";

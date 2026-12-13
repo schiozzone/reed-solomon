@@ -18,31 +18,31 @@ using Catch::Matchers::RangeEquals;
 
 namespace {
 
-constexpr unsigned n = 40;
-constexpr unsigned r = 10;
-constexpr unsigned k = n - r;
-constexpr std::size_t blocks = 100;
+	constexpr unsigned n = 40;
+	constexpr unsigned r = 10;
+	constexpr unsigned k = n - r;
+	constexpr std::size_t blocks = 100;
 
-// Blocks that arrive damaged
-constexpr std::array<std::size_t, 12> corrected_blocks{17, 26, 27, 35, 45, 46, 49, 51, 58, 67, 91, 92};
+	// Blocks that arrive damaged
+	constexpr std::array<std::size_t, 12> corrected_blocks{ 17, 26, 27, 35, 45, 46, 49, 51, 58, 67, 91, 92 };
 
-std::vector<char> read_file(const char* name, std::size_t size) {
-	std::ifstream in(std::filesystem::path("tests/data") / name, std::ios::binary);
-	REQUIRE(in);
-	std::vector<char> ret{std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>()};
-	REQUIRE(ret.size() == size);
-	return ret;
-}
+	std::vector<char> read_file(const char* name, std::size_t size) {
+		std::ifstream in(std::filesystem::path("tests/data") / name, std::ios::binary);
+		REQUIRE(in);
+		std::vector<char> ret{ std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>() };
+		REQUIRE(ret.size() == size);
+		return ret;
+	}
 
-std::array<char, 255> block(const std::vector<char>& file, std::size_t index) {
-	std::array<char, 255> ret{};
-	std::copy_n(file.data() + index * n, n, ret.begin());
-	return ret;
-}
+	std::array<char, 255> block(const std::vector<char>& file, std::size_t index) {
+		std::array<char, 255> ret{};
+		std::copy_n(file.data() + index * n, n, ret.begin());
+		return ret;
+	}
 
-std::span<const char> expected_message(const std::vector<char>& file, std::size_t index) { return {file.data() + index * k, k}; }
+	std::span<const char> expected_message(const std::vector<char>& file, std::size_t index) { return { file.data() + index * k, k }; }
 
-std::span<const char> decoded_message(const std::array<char, 255>& out) { return {out.data(), k}; }
+	std::span<const char> decoded_message(const std::array<char, 255>& out) { return { out.data(), k }; }
 
 }
 
@@ -62,7 +62,7 @@ TEST_CASE("the reference encoding of hello.dat decodes clean") {
 }
 
 TEST_CASE("every reference codeword decodes clean") {
-	const std::size_t b = GENERATE(Catch::Generators::range(std::size_t{0}, blocks));
+	const std::size_t b = GENERATE(Catch::Generators::range(std::size_t{ 0 }, blocks));
 	CAPTURE(b);
 
 	// Arrange
@@ -80,7 +80,7 @@ TEST_CASE("every reference codeword decodes clean") {
 }
 
 TEST_CASE("the reference transmission decodes to the original messages") {
-	const std::size_t b = GENERATE(Catch::Generators::range(std::size_t{0}, blocks));
+	const std::size_t b = GENERATE(Catch::Generators::range(std::size_t{ 0 }, blocks));
 	CAPTURE(b);
 
 	// Arrange

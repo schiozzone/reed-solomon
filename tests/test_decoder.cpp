@@ -8,16 +8,16 @@
 
 namespace {
 
-constexpr unsigned n = 255;
-constexpr unsigned r = 32;
-constexpr std::array<char, 255> zero_codeword{}; // Codeword of every linear code
-constexpr std::array<char, 255> no_erasures{};
+	constexpr unsigned n = 255;
+	constexpr unsigned r = 32;
+	constexpr std::array<char, 255> zero_codeword{}; // Codeword of every linear code
+	constexpr std::array<char, 255> no_erasures{};
 
-std::array<char, 255> zero_block_with(std::initializer_list<std::pair<std::size_t, char>> position_symbol_pairs) {
-	std::array<char, 255> ret{};
-	for (const auto& [position, symbol] : position_symbol_pairs) ret[position] = symbol;
-	return ret;
-}
+	std::array<char, 255> zero_block_with(std::initializer_list<std::pair<std::size_t, char>> position_symbol_pairs) {
+		std::array<char, 255> ret{};
+		for (const auto& [position, symbol] : position_symbol_pairs) ret[position] = symbol;
+		return ret;
+	}
 
 }
 
@@ -34,7 +34,7 @@ TEST_CASE("decode_block reports the zero codeword as clean") {
 
 TEST_CASE("decode_block corrects one error in the zero codeword") {
 	// Arrange
-	const std::array<char, 255> symbol = zero_block_with({{100, 42}});
+	const std::array<char, 255> symbol = zero_block_with({ { 100, 42 } });
 	std::array<char, 255> out{};
 
 	// Act
@@ -47,8 +47,8 @@ TEST_CASE("decode_block corrects one error in the zero codeword") {
 
 TEST_CASE("decode_block corrects an error and an erasure in the zero codeword") {
 	// Arrange
-	const std::array<char, 255> symbol = zero_block_with({{100, 42}, {7, 3}});
-	const std::array<char, 255> eras = zero_block_with({{7, 1}});
+	const std::array<char, 255> symbol = zero_block_with({ { 100, 42 }, { 7, 3 } });
+	const std::array<char, 255> eras = zero_block_with({ { 7, 1 } });
 	std::array<char, 255> out{};
 
 	// Act

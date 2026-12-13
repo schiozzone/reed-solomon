@@ -5,8 +5,8 @@
 
 #include "poly.hpp"
 /*
-	S_l = y(\alpha^(l+1)) for 0 <= l < r. Every codeword vanishes there, so for y = c + e only the error remains:
-	S(x) = sum_l S_l x^l == sum_j e_j \alpha_j / (1 - \alpha_j x) (mod x^r)
+    S_l = y(\alpha^(l+1)) for 0 <= l < r. Every codeword vanishes there, so for y = c + e only the error remains:
+    S(x) = sum_l S_l x^l == sum_j e_j \alpha_j / (1 - \alpha_j x) (mod x^r)
 */
 gfpolynomial compute_syndrome(const std::array<char, 255>& symbol, unsigned n, unsigned r) {
 	std::vector<gf256::element> ret;
@@ -22,7 +22,7 @@ gfpolynomial compute_syndrome(const std::array<char, 255>& symbol, unsigned n, u
 	return gfpolynomial(std::move(ret));
 }
 /*
-	M(x) = prod_{j in K} (1 - \alpha_j x) locates the known erasures K. Folding it into the syndrome keeps the key equation in the same shape, and \Lambda is left to locate only the unknown errors J.
+    M(x) = prod_{j in K} (1 - \alpha_j x) locates the known erasures K. Folding it into the syndrome keeps the key equation in the same shape, and \Lambda is left to locate only the unknown errors J.
 */
 void add_erasures_to_syndrome(gfpolynomial& syndrome, const std::array<char, 255>& eras, unsigned n, unsigned r) {
 	gfpolynomial m = gfpolynomial::locator(n, [&](unsigned i) -> gf256::element {
@@ -33,20 +33,21 @@ void add_erasures_to_syndrome(gfpolynomial& syndrome, const std::array<char, 255
 }
 
 /*
-	Solves the key equation \Lambda(x) ~S(x) == \Gamma(x) (mod x^r), where
-		\Lambda(x) = prod_{j in J} (1 - \alpha_j x)
-		\Gamma(x)  = sum_{j in J u K} e_j \alpha_j prod_{m in J u K, m != j} (1 - \alpha_m x)
-	Every step keeps t_i ~S == r_i (mod x^r). At the first h with deg r_h < (r + rho)/2 <= deg r_{h-1}, \Lambda = c t_h and \Gamma = c r_h, and \Lambda(0) = 1 fixes c.
+    Solves the key equation \Lambda(x) ~S(x) == \Gamma(x) (mod x^r), where
+        \Lambda(x) = prod_{j in J} (1 - \alpha_j x)
+        \Gamma(x)  = sum_{j in J u K} e_j \alpha_j prod_{m in J u K, m != j} (1 - \alpha_m x)
+    Every step keeps t_i ~S == r_i (mod x^r). At the first h with deg r_h < (r + rho)/2 <= deg r_{h-1}, \Lambda = c t_h and \Gamma = c r_h, and \Lambda(0) = 1 fixes c.
 */
-std::pair <
-	gfpolynomial, // Lambda
-	gfpolynomial  // Gamma
-> euclid(int r, const gfpolynomial& syndrome, int rho) {
+std::pair<
+    gfpolynomial, // Lambda
+    gfpolynomial  // Gamma
+    >
+euclid(unsigned r, const gfpolynomial& syndrome, unsigned rho) {
 	gfpolynomial r_prev = gfpolynomial::monomial(r);
 	gfpolynomial r_now(syndrome);
 	gfpolynomial t_prev{};
-	gfpolynomial t_now{1};
-	while (r + rho <= 2 * r_now.degree()) {
+	gfpolynomial t_now{ 1 };
+	while (!r_now.zero() && r + rho <= 2 * static_cast<unsigned>(r_now.degree())) {
 		// q = r_prev div r_now
 		// r_new = r_prev - q * r_now
 		auto [q, r_new] = divmod(r_prev, r_now);
@@ -65,10 +66,10 @@ std::pair <
 	return std::make_pair(t_now, r_now);
 }
 
-std::vector<bool> chien(int n, const gfpolynomial& lambda) {
+std::vector<bool> chien(unsigned n, const gfpolynomial& lambda) {
 	std::vector<bool> errors(n, false);
-	for (int k = 1; k <= n; ++k) {
-		auto inv_a_k = gf256::inv(gf256::exp(k - 1));
+	for (unsigned k = 1; k <= n; ++k) {
+		auto inv_a_k = gf256::inv(gf256::exp(static_cast<int>(k - 1)));
 		auto val = eval(lambda, inv_a_k);
 		// \Lambda(\alpha_k^-1) = 0 <=> k in J
 		if (val == 0) errors[k - 1] = true;
@@ -77,36 +78,35 @@ std::vector<bool> chien(int n, const gfpolynomial& lambda) {
 }
 
 /*
-	Forney for errors and erasures at once, over the positions in J u K:
-		e_k = \Gamma(\alpha_k^-1) / (\alpha_k prod_{m != k} (1 - \alpha_m \alpha_k^-1))
-	In \Gamma(\alpha_k^-1) only the j = k term survives. The denominator is (\Lambda M)'(\alpha_k^-1) up to sign, computed without building \Lambda M.
+    Forney for errors and erasures at once, over the positions in J u K:
+        e_k = \Gamma(\alpha_k^-1) / (\alpha_k prod_{m != k} (1 - \alpha_m \alpha_k^-1))
+    In \Gamma(\alpha_k^-1) only the j = k term survives. The denominator is (\Lambda M)'(\alpha_k^-1) up to sign, computed without building \Lambda M.
 */
 std::vector<gf256::element> forney(const std::vector<bool>& positions, const gfpolynomial& gamma) {
 	std::vector<gf256::element> errors(positions.size(), 0U);
 	for (std::size_t k = 0; k < positions.size(); ++k) {
 		if (!positions[k]) continue;
 		auto inv_lambda_prima = gf256::exp(static_cast<int>(k));
-		//unsigned inv_lambda_prima = k;
+		// unsigned inv_lambda_prima = k;
 		auto inv_a_k = gf256::inv(gf256::exp(static_cast<int>(k)));
 		for (std::size_t m = 0; m < positions.size(); ++m) {
 			if (k == m || !positions[m]) continue;
 			inv_lambda_prima = gf256::mul(inv_lambda_prima, gf256::add(1U, gf256::mul(gf256::exp(static_cast<int>(m)), inv_a_k)));
-			//inv_lambda_prima += gf256::log(1u ^ gf256::mul(gf256::exp(m), inv_a_k));
+			// inv_lambda_prima += gf256::log(1u ^ gf256::mul(gf256::exp(m), inv_a_k));
 		}
 		inv_lambda_prima = gf256::inv(inv_lambda_prima);
-		//inv_lambda_prima = _gfalog[_GLOB_QM1 - (inv_lambda_prima % _GLOB_QM1)];
+		// inv_lambda_prima = _gfalog[_GLOB_QM1 - (inv_lambda_prima % _GLOB_QM1)];
 		auto val = eval(gamma, inv_a_k);
 		errors[k] = gf256::mul(val, inv_lambda_prima);
 	}
 	return errors;
 }
 
-
 decode_status decode_block(
-	unsigned n, unsigned r,
-	const std::array<char, 255>& symbol,
-	const std::array<char, 255>& eras,
-	std::array<char, 255>& out
+    unsigned n, unsigned r,
+    const std::array<char, 255>& symbol,
+    const std::array<char, 255>& eras,
+    std::array<char, 255>& out
 ) {
 	memcpy(out.data(), symbol.data(), 255);
 
@@ -122,16 +122,17 @@ decode_status decode_block(
 	if (rho > r)
 		return decode_status::decode_failed;
 	if (rho) add_erasures_to_syndrome(syndrome, eras, n, r);
-	
+
 	// If S(x) = 0 -> No errors
 	if (syndrome.zero()) return decode_status::no_error;
 
 	// Euclid's algorithm
 	auto [lambda, gamma] = euclid(r, syndrome, rho);
 	assert(!lambda.zero() && "euclid() is broken!");
+	const auto deg_lambda = static_cast<unsigned>(lambda.degree());
+	const auto euclid_reminder_hit_zero = gamma.zero();
 	// Both bounds hold for every pattern with 2 tau + rho <= r, so breaking one means too many errors
-	if (gamma.degree() >= rho + lambda.degree()
-		|| 2 * lambda.degree() > r - rho)
+	if (euclid_reminder_hit_zero || static_cast<unsigned>(gamma.degree()) >= rho + deg_lambda || 2 * deg_lambda > r - rho)
 		return decode_status::decode_failed;
 
 	// Find error and correct using Chien's search then Forney's algorithm
@@ -140,7 +141,9 @@ decode_status decode_block(
 		return decode_status::decode_failed; // Number of roots != degree of Lambda
 
 	if (rho != 0U) // Add erasures, if any
-		for (unsigned i = 1; i <= n; ++i) { if (eras[n - i]) error_positions[i - 1] = true; }
+		for (unsigned i = 1; i <= n; ++i) {
+			if (eras[n - i]) error_positions[i - 1] = true;
+		}
 	auto errors = forney(error_positions, gamma);
 	unsigned wt = 0;
 	for (unsigned i = 0; i < n; ++i)

@@ -9,7 +9,8 @@ int main(int argc, char** argv) {
 	params p = read_params(argc, argv);
 	if (p.status == params::status::error) {
 		std::stringstream ss;
-		ss << "Error:\n" << p.errordesc;
+		ss << "Error:\n"
+		   << p.errordesc;
 		ss << "Usage:\treed-solomon n r symbolfile erasfile\n";
 		ss << "n          is the code length\n";
 		ss << "r          is the redundancy\n";
@@ -33,7 +34,7 @@ int main(int argc, char** argv) {
 	long long block_noerror_count = 0;
 	long long block_corrected_count = 0;
 	long long block_failed_count = 0;
-	
+
 	bool exit = false;
 	while (!exit) {
 		// Read block
@@ -43,10 +44,10 @@ int main(int argc, char** argv) {
 		long long eras_readcount = erasfile.gcount();
 		// Exit condition
 		exit =
-			symbol_readcount != p.n ||
-			eras_readcount != p.n ||
-			!symbolfile.good() ||
-			!erasfile.good();
+		    symbol_readcount != p.n ||
+		    eras_readcount != p.n ||
+		    !symbolfile.good() ||
+		    !erasfile.good();
 		if (exit) break; // Early break
 		// Decode
 		decode_status status = decode_block(p.n, p.r, symbol_block, eras_block, out_block);
@@ -59,9 +60,9 @@ int main(int argc, char** argv) {
 
 	// Print statistics
 	std::cout << "Decoding finished"
-		<< "\nBlocks with no errors : " << block_noerror_count
-		<< "\nBlocks with corrections : " << block_corrected_count
-		<< "\nDecoding failures : " << block_failed_count
-		<< std::endl;
+	          << "\nBlocks with no errors : " << block_noerror_count
+	          << "\nBlocks with corrections : " << block_corrected_count
+	          << "\nDecoding failures : " << block_failed_count
+	          << std::endl;
 	return 0;
 }
