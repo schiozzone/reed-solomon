@@ -3,16 +3,16 @@
 #include <string>
 #include <filesystem>
 
-struct params {
-	enum class status : std::uint8_t {
+struct Params {
+	enum class Status : std::uint8_t {
 		ok = 0,
 		error,
-	} status = status::error;
-	unsigned n;
-	unsigned r;
+	} status = Status::error;
+	unsigned n = 0;
+	unsigned r = 0;
 	std::filesystem::path symbolfile;
 	std::filesystem::path erasfile;
 	std::string errordesc;
 };
 
-params read_params(int argc, char** argv);
+Params readParams(int argc, char* const* argv);

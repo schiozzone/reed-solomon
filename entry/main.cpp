@@ -1,13 +1,14 @@
-﻿#include "parametros.hpp"
+﻿#include "parameters.hpp"
 #include <reed-solomon/decoder.hpp>
 #include <iostream>
 #include <fstream>
 #include <sstream>
 #include <array>
+#include <utility>
 
 int main(int argc, char** argv) {
-	params p = read_params(argc, argv);
-	if (p.status == params::status::error) {
+	const Params p = readParams(argc, argv);
+	if (p.status == Params::Status::error) {
 		std::stringstream ss;
 		ss << "Error:\n"
 		   << p.errordesc;
@@ -23,9 +24,9 @@ int main(int argc, char** argv) {
 	std::filesystem::path outpath(p.symbolfile);
 	outpath.replace_extension(".out");
 
-	std::fstream symbolfile(p.symbolfile, std::ios::in | std::ios::binary);
-	std::fstream erasfile(p.erasfile, std::ios::in | std::ios::binary);
-	std::fstream outfile(outpath, std::ios::out | std::ios::binary | std::ios::trunc);
+	std::ifstream symbolfile(p.symbolfile, std::ios::binary);
+	std::ifstream erasfile(p.erasfile, std::ios::binary);
+	std::ofstream outfile(outpath, std::ios::binary);
 
 	std::array<char, 255> symbol_block{};
 	std::array<char, 255> eras_block{};
@@ -40,20 +41,20 @@ int main(int argc, char** argv) {
 		// Read block
 		symbolfile.read(symbol_block.data(), p.n);
 		erasfile.read(eras_block.data(), p.n);
-		long long symbol_readcount = symbolfile.gcount();
-		long long eras_readcount = erasfile.gcount();
+		const long long symbol_readcount = symbolfile.gcount();
+		const long long eras_readcount = erasfile.gcount();
 		// Exit condition
 		exit =
-		    symbol_readcount != p.n ||
-		    eras_readcount != p.n ||
+		    !std::cmp_equal(symbol_readcount, p.n) ||
+		    !std::cmp_equal(eras_readcount, p.n) ||
 		    !symbolfile.good() ||
 		    !erasfile.good();
 		if (exit) break; // Early break
 		// Decode
-		decode_status status = decode_block(p.n, p.r, symbol_block, eras_block, out_block);
-		block_noerror_count += (status == decode_status::no_error ? 1 : 0);
-		block_corrected_count += (status == decode_status::error_corrected ? 1 : 0);
-		block_failed_count += (status == decode_status::decode_failed ? 1 : 0);
+		const DecodeStatus status = decodeBlock(p.n, p.r, symbol_block, eras_block, out_block);
+		block_noerror_count += (status == DecodeStatus::no_error ? 1 : 0);
+		block_corrected_count += (status == DecodeStatus::error_corrected ? 1 : 0);
+		block_failed_count += (status == DecodeStatus::decode_failed ? 1 : 0);
 		// Write block
 		outfile.write(out_block.data(), p.n - p.r);
 	}

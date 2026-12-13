@@ -9,13 +9,13 @@
     With tau errors and rho erasures it decodes when 2 tau + rho <= r.
 */
 
-enum class decode_status : std::uint8_t {
+enum class DecodeStatus : std::uint8_t {
 	no_error,
 	error_corrected,
 	decode_failed,
 };
 
-decode_status decode_block(
+DecodeStatus decodeBlock(
     unsigned n, unsigned r,
     const std::array<char, 255>& symbol,
     const std::array<char, 255>& eras,

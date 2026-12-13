@@ -1,8 +1,8 @@
-﻿#include "parametros.hpp"
+﻿#include "parameters.hpp"
 #include <sstream>
 
-params read_params(int argc, char** argv) {
-	params ret;
+Params readParams(int argc, char* const* argv) {
+	Params ret;
 	if (argc < 5) {
 		ret.errordesc = "Incorrect number of arguments\n";
 		return ret;
@@ -57,6 +57,6 @@ params read_params(int argc, char** argv) {
 		ret.errordesc = ss.str();
 		return ret;
 	}
-	ret.status = params::status::ok;
+	ret.status = Params::Status::ok;
 	return ret;
 }

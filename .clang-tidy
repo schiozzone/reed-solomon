@@ -34,7 +34,7 @@ Checks: >
   -misc-use-internal-linkage,
   -performance-avoid-endl
 
-# WarningsAsErrors: '*'
+WarningsAsErrors: '*'
 FormatStyle: file
 
 # -Wno-unused-command-line-argument - MSVC adds /c 
